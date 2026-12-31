@@ -13,7 +13,7 @@
   <a href="https://megazoomquilt.com">https://megazoomquilt.com</a>.</p>
 
   <p>Most of the images on Megazoomquilt were shot with GigaPan robot mounts. But I also experimented with 
-  doing hand held multi image capture, and high resolution macro and micro images.</a>
+  doing hand held multi image capture, and high resolution macro and micro images.</p>
 
   <p>The code is open source, on GitHub at
   <a href="https://github.com/RichGibson/megazoomquilt">github.com/RichGibson/megazoomquilt</a>, but it
@@ -28,6 +28,19 @@
   <p>In the greatest compliment or burn I could imagine, my son in law said it is
   "exactly what I would think that you would design."</p>
 
-  <p><a href="mailto:rich.gibson@gmail.com">Contact me</a></p>
+  {# Contact: address is assembled in JS so it isn't in the HTML as plain text #}
+  <p><a id="contact-link" href="#">Contact me</a> at
+  <span id="contact-addr">Rich.Gibson [at] gmail [dot] com</span></p>
+  <script>
+    (function () {
+      var addr = ['Rich.Gibson', 'gmail.com'].join('@');
+      var link = document.getElementById('contact-link');
+      link.href = 'mailto:' + addr;
+      document.getElementById('contact-addr').textContent = addr;
+    })();
+  </script>
+
+  {# History #}
+  <p><a href="https://github.com/RichGibson/megazoomquilt/blob/main/PROJECT_HISTORY.md">Read the history of megazoomquilt.com here</a>.</p>
 </div>
 {% endblock %}

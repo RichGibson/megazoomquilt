@@ -51,7 +51,7 @@ How the numbers were made (12/30/26):
 
 - **Panos**: a pano counts in the week its `static/panos/<pano_id>/0` directory was created (macOS birth time). Two machines were combined, with each pano counted once at its earliest date:
   - this machine: `~/todo/projects/megazoomquilt/static/panos` (1,448 panos with tiles)
-  - `richgibson@100.122.172.106:/Users/richgibson/projects/megazoomquilt/static/panos` (151 panos with tiles, all also on this machine; its other folders hold only `.json` and thumbnails)
+  - a second computer: `static/panos` (151 panos with tiles, all also on this machine; its other folders hold only `.json` and thumbnails)
 - **gigapan.com vs local**: IDs below 1000000 are gigapan.com panos; IDs 1000000 and up are local.
 - **Owners**: from `profiles/<user>/gigapan_list.json`.
 - **Commits**: all branches of the git repo, by author date.
