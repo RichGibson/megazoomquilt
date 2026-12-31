@@ -517,7 +517,7 @@ def home():
                            query=query, total_count=total_count)
 
 # Left on panos by the old uploader software; not shown on the tags page
-HIDDEN_TAGS = {'upload', 'macintosh', '0.4.3865'}
+HIDDEN_TAGS = {'upload', 'macintosh', '0.4.3865', '0.4.4087', '0.4.3509'}
 
 
 @app.route("/tags")
