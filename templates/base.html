@@ -36,11 +36,12 @@
       <nav>
         <ul class="navbar">
           <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('pano_list') }}">List</a></li>
           <li><a href="{{ url_for('map_view') }}">Map</a></li>
           <li><a href="{{ url_for('calendar_page') }}">Calendar</a></li>
           <li><a href="{{ url_for('tags_page') }}">Tags</a></li>
           <li><a href="{{ url_for('users_page') }}">Users</a></li>
-          <li><a href="{{ url_for('pano_list') }}">List</a></li>
+          <li><a href="{{ url_for('experiments') }}">Experiments</a></li>
           <li><a href="{{ url_for('about') }}">About</a></li>
 			<!--
           <li><a href="{% if is_local %}http://localhost:1222{% else %}https://blog.megazoomquilt.com{% endif %}">Blog</a></li>

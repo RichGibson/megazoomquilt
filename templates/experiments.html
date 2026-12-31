@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Experiments — MegaZoomQuilt{% endblock %}
+
+{% block head %}
+<style>
+  .exp { padding-top: 1.25rem; }
+  .exp h2 { margin: 0 0 0.75rem; font-size: 1.1rem; font-weight: 600; }
+  .exp dt { font-size: 1.05rem; }
+  .exp dd { margin: 0.2rem 0 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="exp">
+  <h2>Experiments</h2>
+  <dl>
+    <dt><a href="{{ url_for('aspect_page') }}">Aspect ratio</a></dt>
+    <dd>How the shape of the panos has changed over the years, from wide to nearly square.</dd>
+  </dl>
+</main>
+{% endblock %}

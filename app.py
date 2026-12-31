@@ -1,5 +1,6 @@
 from flask import Flask, abort, render_template, send_file, Response, request, jsonify, redirect, make_response, url_for, flash
 import calendar
+import html
 import io
 import json
 import math
@@ -544,20 +545,25 @@ def tag_view(tag):
     return render_template("index.html", panoramas=filtered, sort=sort, query=query,
                            active_tag=tag, p={'page_title': f'#{tag}'})
 
-def pano_date(pano):
-    """Return a pano's (year, month) from its date taken, else its upload date, else None.
+def pano_day(pano):
+    """Return a pano's date taken, else its upload date, as a date object, else None.
 
     Dates taken before 2000 are ignored: they come from cameras whose clock had reset.
     """
     for field, earliest in (('taken_at', 2000), ('created_at', 0)):
-        value = pano.get(field) or ''
         try:
-            year, month = int(value[:4]), int(value[5:7])
+            day = _dt.strptime((pano.get(field) or '')[:10], '%Y-%m-%d').date()
         except ValueError:
             continue
-        if year >= earliest and 1 <= month <= 12:
-            return year, month
+        if day.year >= earliest:
+            return day
     return None
+
+
+def pano_date(pano):
+    """Return a pano's (year, month) from pano_day, or None if it has no usable date."""
+    day = pano_day(pano)
+    return (day.year, day.month) if day else None
 
 
 def panos_by_month(slug=None):
@@ -645,6 +651,45 @@ def calendar_undated(slug):
     owner = _calendar_owner(slug)
     return _render_calendar_grid(panos_by_month(slug)[None],
                                  'No date' + (f' — {owner}' if owner else ''), slug)
+
+
+@app.route("/experiments")
+def experiments():
+    """Render the list of experimental pages."""
+    return render_template("experiments.html", p={'page_title': 'Experiments'})
+
+
+ASPECT_MIN_YEAR = 10     # a year needs this many panos to get a median on the chart
+ASPECT_SQUARE_MAX = 1.1  # width / height at or below this counts as square or tall
+
+
+@app.route("/aspect", defaults={'slug': None})
+@app.route("/user/<slug>/aspect")
+def aspect_page(slug):
+    """Chart the aspect ratio of every dated pano over time, with yearly medians."""
+    owner = _calendar_owner(slug)
+    points, by_year, undated = [], defaultdict(list), 0
+    for pano in _get_pano_cache():
+        if slug is not None and pano.get('owner') != slug:
+            continue
+        if not pano.get('width') or not pano.get('height'):
+            continue
+        day = pano_day(pano)
+        if day is None:
+            undated += 1
+            continue
+        ratio = pano['width'] / pano['height']
+        points.append({'id': pano['id'], 'n': html.unescape(pano.get('name') or f"Panorama {pano['id']}"),
+                       'd': day.isoformat(), 'r': round(ratio, 4)})
+        by_year[day.year].append(ratio)
+    years = []
+    for year, ratios in sorted(by_year.items()):
+        q1, median, q3 = statistics.quantiles(ratios, n=4) if len(ratios) > 1 else ratios * 3
+        years.append({'year': year, 'count': len(ratios), 'q1': q1, 'median': median, 'q3': q3,
+                      'square': sum(r <= ASPECT_SQUARE_MAX for r in ratios)})
+    return render_template("aspect.html", points=points, years=years, slug=slug, undated_count=undated,
+                           min_year=ASPECT_MIN_YEAR, square_max=ASPECT_SQUARE_MAX,
+                           p={'page_title': f'{owner} — Aspect ratio' if owner else 'Aspect ratio'})
 
 
 @app.route("/users")

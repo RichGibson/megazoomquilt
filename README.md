@@ -9,6 +9,7 @@ A self-hosted viewer for ultra-high-resolution zoomable panoramas, built as a pe
 - Card grid homepage with auto-generated thumbnails, resolution badges, and live search
 - Sort by ID, name, date taken, or date uploaded
 - Calendar of every month with a cover image and pano count, for everyone or one user
+- Experiments page, with an aspect ratio chart showing how pano shapes change over the years (see `docs/aspect_ratio.md`)
 - Full Leaflet.js viewer with minimap, zoom info, and field-of-view metadata
 - Rich metadata display: dimensions, megapixels, field of view, heading, altitude, GPS, views
 - Tile statistics table per panorama (collapsible)

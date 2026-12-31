@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ p.page_title }} — MegaZoomQuilt{% endblock %}
+
+{% block head %}
+<style>
+  body { --asp-dot: #0077cc; --asp-bg: #ffffff; --asp-ink: #222; }
+  .skin-retro, .skin-amber { --asp-dot: var(--p); --asp-bg: var(--bg); --asp-ink: var(--p-bright); }
+  .skin-museum    { --asp-dot: #c8924a; --asp-bg: #130e0c; --asp-ink: #e8ddd0; }
+  .skin-blueprint { --asp-dot: #4a9fd4; --asp-bg: #071525; --asp-ink: #d8ecfa; }
+  .skin-magazine  { --asp-dot: #d4001f; --asp-bg: #ffffff; --asp-ink: #111; }
+  .skin-explorer  { --asp-dot: #8b3a2a; --asp-bg: #fdf6e3; --asp-ink: #3d2b1f; }
+
+  .asp { padding-top: 1.25rem; }
+  .asp h2 { margin: 0 0 0.25rem; font-size: 1.1rem; font-weight: 600; }
+  .asp-note { margin: 0 0 1rem; font-size: 0.85rem; opacity: 0.8; }
+  .asp-plot { position: relative; background: var(--asp-bg); color: var(--asp-ink); }
+  .asp-plot svg { display: block; width: 100%; height: 560px; }
+  .asp-plot text { fill: currentColor; font-size: 12px; }
+  .asp-grid { stroke: currentColor; opacity: 0.13; }
+  .asp-square { stroke: currentColor; opacity: 0.55; }
+  .asp-dot { fill: var(--asp-dot); fill-opacity: 0.45; }
+  .asp-dot.on { fill-opacity: 1; stroke: var(--asp-ink); stroke-width: 2; }
+  .asp-median { stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+  .asp-plot text.asp-value { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--asp-bg); stroke-width: 4px; }
+  .asp-tip { position: absolute; width: 210px; padding: 6px; pointer-events: none; font-size: 0.8rem; line-height: 1.35;
+             background: var(--asp-bg); color: var(--asp-ink); border: 1px solid currentColor; }
+  .asp-tip img { display: block; max-width: 100%; max-height: 120px; margin: 0 auto 4px; }
+  .asp-table { margin-top: 1rem; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .asp-table th, .asp-table td { padding: 0.25rem 0.9rem 0.25rem 0; text-align: right; border-bottom: 1px solid rgba(128,128,128,0.3); }
+  .asp-table th:first-child, .asp-table td:first-child { text-align: left; }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="asp">
+  <p class="asp-note"><a href="{{ url_for('experiments') }}">← Experiments</a></p>
+  <h2>{{ p.page_title }}</h2>
+  <p class="asp-note">
+    Each dot is a pano; bars are the median for each year with at least {{ min_year }} panos. Hover for details, click to open.
+    {% if slug %}<a href="{{ url_for('aspect_page') }}">Everyone</a>{% else %}<b>Everyone</b>{% endif %}
+    {% for s, prof in profiles.items() %}
+    · {% if s == slug %}<b>{{ prof.display_name }}</b>{% else %}<a href="{{ url_for('aspect_page', slug=s) }}">{{ prof.display_name }}</a>{% endif %}
+    {% endfor %}
+  </p>
+
+  {% if points %}
+  <div class="asp-plot" id="asp-plot">
+    <svg role="img" aria-label="Aspect ratio of each pano by date. The table below gives the yearly figures."></svg>
+    <div class="asp-tip" hidden><img alt=""><div></div></div>
+  </div>
+
+  <table class="asp-table">
+    <thead><tr><th>Year</th><th>Panos</th><th>Median</th><th>Middle half</th><th>Square or tall</th></tr></thead>
+    <tbody>
+      {% for y in years %}
+      <tr><td>{{ y.year }}</td><td>{{ y.count }}</td><td>{{ '%.2f'|format(y.median) }}</td>
+          <td>{% if y.count >= min_year %}{{ '%.2f'|format(y.q1) }} – {{ '%.2f'|format(y.q3) }}{% else %}–{% endif %}</td>
+          <td>{{ (100 * y.square / y.count)|round|int }}%</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="asp-note">Ratio is width ÷ height. “Square or tall” means {{ square_max }}:1 or narrower.
+    Dates are when taken, or uploaded if that isn't known.
+    {% if undated_count %}{{ undated_count }} panos with no date are left out.{% endif %}</p>
+  {% else %}
+  <p>No dated panos.</p>
+  {% endif %}
+</main>
+
+{% if points %}
+<script>
+(function () {
+  const points = {{ points|tojson }}, years = {{ years|tojson }}, minYear = {{ min_year }};
+  const plot = document.getElementById('asp-plot'), svg = plot.querySelector('svg'), tip = plot.querySelector('.asp-tip');
+  const NS = 'http://www.w3.org/2000/svg', H = 560, M = { top: 16, right: 16, bottom: 28, left: 56 };
+  const t0 = Date.UTC(years[0].year, 0, 1), t1 = Date.UTC(years[years.length - 1].year + 1, 0, 1);
+  const ratios = points.map(p => p.r);
+  const lo = Math.log2(Math.min(0.5, ...ratios)) - 0.15, hi = Math.log2(Math.max(4, ...ratios)) + 0.15;
+  let placed = [], active = null;
+
+  function add(name, attrs, text) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    svg.appendChild(el);
+    return el;
+  }
+
+  function draw() {
+    const W = plot.clientWidth;
+    const x = t => M.left + (t - t0) / (t1 - t0) * (W - M.left - M.right);
+    const y = r => H - M.bottom - (Math.log2(r) - lo) / (hi - lo) * (H - M.top - M.bottom);
+    svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); hide();
+
+    for (let e = Math.ceil(lo); e <= hi; e++) {
+      const v = y(2 ** e);
+      add('line', { x1: M.left, x2: W - M.right, y1: v, y2: v, class: e === 0 ? 'asp-square' : 'asp-grid' });
+      add('text', { x: M.left - 8, y: v + 4, 'text-anchor': 'end' }, e === 0 ? 'Square' : e > 0 ? `${2 ** e}:1` : `1:${2 ** -e}`);
+    }
+    const yearW = x(Date.UTC(years[0].year + 1, 0, 1)) - M.left;
+    for (let yr = years[0].year; yr <= years[years.length - 1].year; yr++) {
+      const mid = x(Date.UTC(yr, 6, 1));
+      add('text', { x: mid, y: H - 8, 'text-anchor': 'middle' }, yearW < 40 ? `’${String(yr).slice(2)}` : yr);
+    }
+    placed = points.map(p => {
+      const px = x(Date.parse(p.d)), py = y(p.r);
+      return { p, px, py, el: add('circle', { cx: px, cy: py, r: 4, class: 'asp-dot' }) };
+    });
+    for (const yr of years) {
+      if (yr.count < minYear) continue;
+      const a = x(Date.UTC(yr.year, 0, 20)), b = x(Date.UTC(yr.year, 11, 12)), v = y(yr.median);
+      add('line', { x1: a, x2: b, y1: v, y2: v, class: 'asp-median' });
+      add('text', { x: (a + b) / 2, y: v - 8, 'text-anchor': 'middle', class: 'asp-value' }, yr.median.toFixed(1));
+    }
+  }
+
+  function hide() {
+    if (active) active.el.classList.remove('on');
+    active = null; tip.hidden = true; svg.style.cursor = '';
+  }
+
+  function nearest(ev) {
+    const box = svg.getBoundingClientRect(), mx = ev.clientX - box.left, my = ev.clientY - box.top;
+    let best = null, dist = 18 * 18;
+    for (const c of placed) {
+      const d = (c.px - mx) ** 2 + (c.py - my) ** 2;
+      if (d < dist) { dist = d; best = c; }
+    }
+    return best;
+  }
+
+  svg.addEventListener('pointermove', ev => {
+    const c = nearest(ev);
+    if (c === active) return;
+    hide();
+    if (!c) return;
+    active = c; c.el.classList.add('on'); svg.style.cursor = 'pointer';
+    tip.querySelector('img').src = `/thumbnail/${c.p.id}`;
+    tip.querySelector('div').textContent = `${c.p.n} · ${c.p.r.toFixed(2)}:1 · ${c.p.d}`;
+    tip.hidden = false;
+    tip.style.left = (c.px + 230 > plot.clientWidth ? Math.max(0, c.px - 224) : c.px + 14) + 'px';
+    tip.style.top = Math.min(Math.max(0, c.py - 60), H - 210) + 'px';
+  });
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('click', ev => { const c = nearest(ev); if (c) location = `/view/${c.p.id}`; });
+
+  draw();
+  new ResizeObserver(draw).observe(plot);
+})();
+</script>
+{% endif %}
+{% endblock %}
