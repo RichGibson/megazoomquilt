@@ -49,7 +49,12 @@
       "comment_count": 0,
       "bookmark_count": 0
     },
-    "tags": [],
+    "tags": [
+      "gasification",
+      "gasomoter",
+      "vienna",
+      "wien"
+    ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/39579",
     "_synthetic": true,
     "owner": "rich"

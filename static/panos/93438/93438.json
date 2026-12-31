@@ -46,6 +46,12 @@
     "distance": 15.0,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/93438",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "jana_herwig",
+      "mq",
+      "portrait",
+      "quartier21"
+    ]
   }
 }

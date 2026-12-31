@@ -49,7 +49,13 @@
       "comment_count": 0,
       "bookmark_count": 0
     },
-    "tags": [],
+    "tags": [
+      "fleischmarkt",
+      "travelogue",
+      "vienna",
+      "wien",
+      "wordy"
+    ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/39420",
     "_synthetic": true,
     "owner": "rich"

@@ -50,6 +50,11 @@
     "distance": 15.0,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/54428",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "bm2009",
+      "bme",
+      "ir"
+    ]
   }
 }

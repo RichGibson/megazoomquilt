@@ -50,6 +50,14 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/61992",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "bme",
+      "bme2010",
+      "decom",
+      "decom2010",
+      "decompression",
+      "studio"
+    ]
   }
 }

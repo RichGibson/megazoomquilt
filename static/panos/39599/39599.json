@@ -49,7 +49,12 @@
       "comment_count": 0,
       "bookmark_count": 0
     },
-    "tags": [],
+    "tags": [
+      "simmering",
+      "train",
+      "vienna",
+      "wien"
+    ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/39599",
     "_synthetic": true,
     "owner": "rich"

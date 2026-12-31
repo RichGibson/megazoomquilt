@@ -50,9 +50,10 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tags": [
+      "bm2009",
       "bme",
-      "ir",
-      "bme2009"
+      "bme2009",
+      "ir"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/54438",
     "owner": "rich"

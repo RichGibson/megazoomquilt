@@ -46,6 +46,12 @@
     "distance": 15.0,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/112962",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "bme",
+      "bme2012",
+      "core",
+      "northbayburners"
+    ]
   }
 }

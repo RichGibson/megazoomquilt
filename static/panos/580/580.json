@@ -50,15 +50,16 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tags": [
-      "sunrise",
-      "brc",
-      "burnng_man",
+      "bm",
+      "bm_2007",
       "bme",
+      "bme2007",
+      "brc",
+      "burningman",
+      "burnng_man",
       "fandango",
       "fandango_bar",
-      "burningman",
-      "bm",
-      "bme2007"
+      "sunrise"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/580",
     "owner": "rich"

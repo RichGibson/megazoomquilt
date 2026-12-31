@@ -50,9 +50,10 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tags": [
+      "bm2009",
       "bme",
-      "burningman",
-      "bme2009"
+      "bme2009",
+      "burningman"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/54512",
     "owner": "rich"

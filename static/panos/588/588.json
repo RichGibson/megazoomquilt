@@ -50,13 +50,14 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tags": [
-      "burningman",
       "bm",
+      "bm_2007",
+      "bme",
+      "bme2007",
       "brc",
       "burning_man",
-      "bme",
-      "treehouse",
-      "bme2007"
+      "burningman",
+      "treehouse"
     ],
     "geo_precision": "approximate",
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/588",

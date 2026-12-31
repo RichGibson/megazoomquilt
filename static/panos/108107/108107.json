@@ -46,6 +46,11 @@
     "distance": 15.0,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/108107",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "duncan_channon",
+      "opus_orange",
+      "thetip"
+    ]
   }
 }

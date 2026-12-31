@@ -50,8 +50,12 @@
     "distance": 10.0,
     "allow_others_to_add_to_gallery": true,
     "tags": [
+      "apartment",
+      "geffre",
       "geffrye",
-      "london"
+      "london",
+      "street",
+      "uk"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/695",
     "owner": "rich"

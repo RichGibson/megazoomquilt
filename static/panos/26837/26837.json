@@ -51,11 +51,12 @@
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/26837",
     "tags": [
-      "nyc_june_2009",
       "bbg",
-      "garden",
       "brooklyn",
-      "brooklyn_botanic_garden"
+      "brooklyn_botanic_garden",
+      "brooklyn_botanic_gardens",
+      "garden",
+      "nyc_june_2009"
     ],
     "owner": "rich"
   }

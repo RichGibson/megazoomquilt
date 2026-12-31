@@ -49,7 +49,11 @@
       "comment_count": 0,
       "bookmark_count": 0
     },
-    "tags": [],
+    "tags": [
+      "restaurant",
+      "vienna",
+      "wien"
+    ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/39445",
     "_synthetic": true,
     "owner": "rich"

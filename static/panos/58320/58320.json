@@ -50,6 +50,12 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/58320",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "art",
+      "bme",
+      "bme2010",
+      "burning_man"
+    ]
   }
 }

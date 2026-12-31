@@ -50,6 +50,13 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/71443",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "ia",
+      "internet_archive",
+      "pda",
+      "pda11",
+      "pda2011"
+    ]
   }
 }

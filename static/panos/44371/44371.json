@@ -50,6 +50,16 @@
     "distance": 15.0,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/44371",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "ames",
+      "arc",
+      "gigapan",
+      "globalconnection",
+      "irg",
+      "n260",
+      "nasa",
+      "nasa_ames"
+    ]
   }
 }

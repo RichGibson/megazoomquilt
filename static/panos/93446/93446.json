@@ -46,6 +46,12 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/93446",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "painting",
+      "rlgwien2011",
+      "vienna",
+      "wien"
+    ]
   }
 }

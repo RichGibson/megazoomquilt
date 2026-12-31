@@ -50,11 +50,12 @@
     "distance": 120.0,
     "allow_others_to_add_to_gallery": true,
     "tags": [
-      "yoncalla",
-      "miller",
       "applegate",
+      "cemetary",
+      "cemetery",
+      "miller",
       "oregon",
-      "cemetery"
+      "yoncalla"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/1837",
     "owner": "rich"

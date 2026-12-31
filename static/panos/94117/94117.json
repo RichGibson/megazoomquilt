@@ -46,6 +46,11 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/94117",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "rlgwien2011",
+      "roboe2011",
+      "roboexotica"
+    ]
   }
 }

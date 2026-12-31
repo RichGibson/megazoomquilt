@@ -50,7 +50,8 @@
     "distance": null,
     "allow_others_to_add_to_gallery": true,
     "tags": [
-      "sebastopol"
+      "sebastopol",
+      "street"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/6038",
     "geo_precision": "exact",

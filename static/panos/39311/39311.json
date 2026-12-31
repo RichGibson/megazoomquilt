@@ -49,7 +49,13 @@
       "comment_count": 0,
       "bookmark_count": 0
     },
-    "tags": [],
+    "tags": [
+      "monochrom",
+      "mq",
+      "office",
+      "quartier21",
+      "tidy"
+    ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/39311",
     "_synthetic": true,
     "owner": "rich"

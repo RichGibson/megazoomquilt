@@ -50,6 +50,17 @@
     "distance": 15.0,
     "allow_others_to_add_to_gallery": true,
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/38838",
-    "owner": "rich"
+    "owner": "rich",
+    "tags": [
+      "alex_trochut",
+      "art",
+      "mq",
+      "museum",
+      "quartier21",
+      "typography",
+      "typopassage",
+      "vienna",
+      "wien"
+    ]
   }
 }

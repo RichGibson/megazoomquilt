@@ -49,7 +49,18 @@
       "comment_count": 0,
       "bookmark_count": 0
     },
-    "tags": [],
+    "tags": [
+      "activism",
+      "art",
+      "mq",
+      "museum",
+      "poster",
+      "poster4tomorrow",
+      "posterfortomorrow",
+      "quartier21",
+      "vienna",
+      "wien"
+    ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/39456",
     "_synthetic": true,
     "owner": "rich"

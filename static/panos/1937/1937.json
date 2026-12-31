@@ -50,13 +50,14 @@
     "distance": 120.0,
     "allow_others_to_add_to_gallery": true,
     "tags": [
-      "uk",
-      "hursley",
       "all",
-      "saints",
+      "cemetary",
+      "cemetery",
       "church",
+      "hursley",
+      "saints",
       "tombstones",
-      "cemetery"
+      "uk"
     ],
     "tile_base_url": "https://tiles.megazoomquilt.com/panos/1937",
     "owner": "rich"
