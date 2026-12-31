@@ -346,6 +346,7 @@ footer {
   padding: 1rem 0;
 }
 .tag-cloud .tag {
+  line-height: 1.25;
   background: #e8e8e8;
   color: #333;
 }

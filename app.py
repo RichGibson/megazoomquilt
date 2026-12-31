@@ -516,20 +516,30 @@ def home():
     return render_template("index.html", panoramas=panoramas, p=p, sort=sort,
                            query=query, total_count=total_count)
 
+# Left on panos by the old uploader software; not shown on the tags page
+HIDDEN_TAGS = {'upload', 'macintosh', '0.4.3865'}
+
+
 @app.route("/tags")
 def tags_page():
-    """Render the tag cloud page with usage counts."""
+    """Render the tag cloud page with usage counts.
+
+    Font size follows the square root of the count, so a few very common tags
+    don't flatten the differences between all the others. HIDDEN_TAGS are left out.
+    """
     panoramas = _get_pano_cache()
     counts = {}
     for pano in panoramas:
         for tag in pano.get('tags') or []:
-            counts[tag] = counts.get(tag, 0) + 1
+            if tag.strip("'").lower() not in HIDDEN_TAGS:
+                counts[tag] = counts.get(tag, 0) + 1
     tags = sorted(counts.items(), key=lambda x: (-x[1], x[0]))
-    min_count = min(counts.values(), default=1)
-    max_count = max(counts.values(), default=1)
+    min_size, max_size = 0.8, 5.0  # rem
+    low = math.sqrt(min(counts.values(), default=1))
+    spread = math.sqrt(max(counts.values(), default=1)) - low or 1
+    tags = [(tag, count, round(min_size + (max_size - min_size) * (math.sqrt(count) - low) / spread, 2))
+            for tag, count in tags]
     return render_template("tags.html", tags=tags,
-                           min_count=min_count, max_count=max_count,
-                           min_size=0.85, max_size=2.2,
                            p={'page_title': 'Tags'})
 
 @app.route("/tag/<tag>")
