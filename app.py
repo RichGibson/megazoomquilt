@@ -1,4 +1,5 @@
 from flask import Flask, abort, render_template, send_file, Response, request, jsonify, redirect, make_response, url_for, flash
+import calendar
 import io
 import json
 import math
@@ -542,6 +543,109 @@ def tag_view(tag):
     filtered = filter_by_query(filtered, query)
     return render_template("index.html", panoramas=filtered, sort=sort, query=query,
                            active_tag=tag, p={'page_title': f'#{tag}'})
+
+def pano_date(pano):
+    """Return a pano's (year, month) from its date taken, else its upload date, else None.
+
+    Dates taken before 2000 are ignored: they come from cameras whose clock had reset.
+    """
+    for field, earliest in (('taken_at', 2000), ('created_at', 0)):
+        value = pano.get(field) or ''
+        try:
+            year, month = int(value[:4]), int(value[5:7])
+        except ValueError:
+            continue
+        if year >= earliest and 1 <= month <= 12:
+            return year, month
+    return None
+
+
+def panos_by_month(slug=None):
+    """Group panos by (year, month), optionally for one profile. Undated panos are under None."""
+    months = defaultdict(list)
+    for pano in _get_pano_cache():
+        if slug is None or pano.get('owner') == slug:
+            months[pano_date(pano)].append(pano)
+    return months
+
+
+def _calendar_owner(slug):
+    """Return the display name for a profile slug (None for everyone), or 404 if unknown."""
+    if slug is None:
+        return None
+    profile = load_profiles().get(slug)
+    if profile is None:
+        abort(404)
+    return profile['display_name']
+
+
+def _render_calendar_grid(panoramas, title, slug, prev_month=None, next_month=None):
+    """Render the gallery grid for one calendar bucket, with sorting and search."""
+    sort = request.args.get('sort', 'date_asc')
+    query = request.args.get('query', '').strip()
+    key, reverse = SORT_CONFIG.get(sort, SORT_CONFIG['date_asc'])
+    panoramas = sorted(panoramas, key=key, reverse=reverse)
+    total_count = len(panoramas)
+    return render_template("index.html", panoramas=filter_by_query(panoramas, query), sort=sort,
+                           query=query, total_count=total_count, active_month=title,
+                           calendar_slug=slug, prev_month=prev_month, next_month=next_month,
+                           p={'page_title': title})
+
+
+@app.route("/calendar", defaults={'slug': None})
+@app.route("/user/<slug>/calendar")
+def calendar_page(slug):
+    """Render every year as twelve month tiles, each with a pano count and its most-viewed pano."""
+    owner = _calendar_owner(slug)
+    months = panos_by_month(slug)
+    undated = months.pop(None, [])
+    years = []
+    for year in sorted({y for y, _ in months}, reverse=True):
+        tiles = []
+        for month in range(1, 13):
+            panos = months.get((year, month), [])
+            tiles.append({
+                'month': month,
+                'name':  calendar.month_name[month],
+                'count': len(panos),
+                'cover': max(panos, key=lambda p: p.get('views') or 0, default=None),
+            })
+        years.append({'year': year, 'months': tiles, 'count': sum(t['count'] for t in tiles)})
+    return render_template("calendar.html", years=years, slug=slug,
+                           dated_count=sum(y['count'] for y in years), undated_count=len(undated),
+                           p={'page_title': f'{owner} — Calendar' if owner else 'Calendar'})
+
+
+@app.route("/calendar/<int:year>/<int:month>", defaults={'slug': None})
+@app.route("/user/<slug>/calendar/<int:year>/<int:month>")
+def calendar_month(year, month, slug):
+    """Render the gallery for one month, with links to the nearest months that have panos."""
+    owner = _calendar_owner(slug)
+    months = panos_by_month(slug)
+    months.pop(None, None)
+    if (year, month) not in months:
+        abort(404)
+    order = sorted(months)
+    i = order.index((year, month))
+
+    def link(ym):
+        return {'label': f'{calendar.month_abbr[ym[1]]} {ym[0]}',
+                'url': url_for('calendar_month', year=ym[0], month=ym[1], slug=slug)}
+
+    title = f'{calendar.month_name[month]} {year}' + (f' — {owner}' if owner else '')
+    return _render_calendar_grid(months[(year, month)], title, slug,
+                                 prev_month=link(order[i - 1]) if i else None,
+                                 next_month=link(order[i + 1]) if i + 1 < len(order) else None)
+
+
+@app.route("/calendar/undated", defaults={'slug': None})
+@app.route("/user/<slug>/calendar/undated")
+def calendar_undated(slug):
+    """Render the gallery of panos with neither a date taken nor an upload date."""
+    owner = _calendar_owner(slug)
+    return _render_calendar_grid(panos_by_month(slug)[None],
+                                 'No date' + (f' — {owner}' if owner else ''), slug)
+
 
 @app.route("/users")
 def users_page():

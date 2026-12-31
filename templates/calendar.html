@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ p.page_title }} — MegaZoomQuilt{% endblock %}
+
+{# Month tiles reuse .card / .card-thumb so every skin styles them #}
+{% block head %}
+<style>
+  .cal-heading { margin: 0 0 0.25rem; font-size: 1.1rem; font-weight: 600; }
+  .cal-note { margin: 0 0 1rem; font-size: 0.85rem; opacity: 0.75; }
+  .cal-year { margin: 0 0 2rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .cal-year h3 { margin: 0 0 0.5rem; font-size: 1.3rem; }
+  .cal-year h3 span { font-size: 0.85rem; font-weight: 400; opacity: 0.7; }
+  .cal-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
+  .cal-months .card .card-thumb { aspect-ratio: 2 / 1; }
+  .cal-label { display: flex; justify-content: space-between; padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+  .cal-label b { font-weight: 600; }
+  .cal-empty { padding: 0.3rem 0.5rem; font-size: 0.85rem; opacity: 0.4; border: 1px dashed currentColor; border-radius: 4px; }
+  .cal-years li a { display: inline; }
+  .cal-years li span { opacity: 0.6; font-size: 0.85em; }
+  @media (max-width: 768px) { .cal-years { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; list-style: none; padding-left: 0; } }
+  @media (max-width: 900px) { .cal-months { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .cal-months { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cal-empty { display: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-layout">
+
+  <aside class="sidebar">
+    <p class="sidebar-count">{{ dated_count }} dated panos</p>
+    <hr>
+    <ul class="sidebar-list cal-years">
+      {% for y in years %}
+      <li><a href="#y{{ y.year }}">{{ y.year }}</a> <span>{{ y.count }}</span></li>
+      {% endfor %}
+      {% if undated_count %}
+      <li><a href="{{ url_for('calendar_undated', slug=slug) }}">No date</a> <span>{{ undated_count }}</span></li>
+      {% endif %}
+    </ul>
+  </aside>
+
+  <main>
+    <h2 class="cal-heading">{{ p.page_title }}</h2>
+    <p class="cal-note">
+      By date taken, or date uploaded when that isn't known.
+      {% if slug %}<a href="{{ url_for('calendar_page') }}">Everyone</a>{% else %}Everyone{% endif %}
+      {% for s, prof in profiles.items() %}
+      · {% if s == slug %}<b>{{ prof.display_name }}</b>{% else %}<a href="{{ url_for('calendar_page', slug=s) }}">{{ prof.display_name }}</a>{% endif %}
+      {% endfor %}
+    </p>
+
+    {% for y in years %}
+    <section class="cal-year" id="y{{ y.year }}">
+      <h3>{{ y.year }} <span>{{ y.count }} pano{{ '' if y.count == 1 else 's' }}</span></h3>
+      <div class="cal-months">
+        {% for m in y.months %}
+        {% if m.count %}
+        <a class="card" href="{{ url_for('calendar_month', year=y.year, month=m.month, slug=slug) }}"
+           title="{{ m.name }} {{ y.year }}: {{ m.count }} pano{{ '' if m.count == 1 else 's' }}">
+          <div class="card-thumb">
+            <img src="{{ url_for('thumbnail', pano_id=m.cover.id) }}" alt="{{ m.cover.name }}" loading="lazy"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <span class="card-thumb-missing">No preview</span>
+          </div>
+          <div class="cal-label"><b>{{ m.name[:3] }}</b><span>{{ m.count }}</span></div>
+        </a>
+        {% else %}
+        <div class="cal-empty">{{ m.name[:3] }}</div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+    {% else %}
+    <p>No dated panos.</p>
+    {% endfor %}
+  </main>
+
+</div>
+{% endblock %}

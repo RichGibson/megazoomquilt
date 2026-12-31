@@ -368,6 +368,7 @@ footer {
 
 /* Mobile */
 @media (max-width: 768px) {
+  .navbar { flex-wrap: wrap; }
   .page-layout {
     flex-direction: column;
   }

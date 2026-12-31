@@ -52,6 +52,14 @@
       <a href="{{ url_for('home', query=query or None) }}">✕ clear</a>
     </div>
     {% endif %}
+    {% if active_month %}
+    <div class="tag-filter-bar">
+      {% if prev_month %}<a href="{{ prev_month.url }}">← {{ prev_month.label }}</a>{% endif %}
+      <span class="tag-active">{{ active_month }}</span>
+      {% if next_month %}<a href="{{ next_month.url }}">{{ next_month.label }} →</a>{% endif %}
+      <a href="{{ url_for('calendar_page', slug=calendar_slug) }}">✕ back to calendar</a>
+    </div>
+    {% endif %}
     {% if query %}
     <div class="tag-filter-bar">
       <span>Query:</span>
