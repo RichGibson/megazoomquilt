@@ -20,8 +20,10 @@ Algorithm:
        on its shorter side, without exceeding THUMB_MAX_TILES total tiles.
     2. Composite the full tile grid at that zoom level.
     3. Trim tile-grid padding (crop to actual content dimensions).
-    4. Fill black regions by extending edge content inward (default on, --no-fill to skip).
-    5. Detect solid-color borders and crop to content region (or --black-crop edge/tight).
+    4. Detect solid-color borders and crop to content region (before fill, while
+       black is still black; or --black-crop edge/tight). Skip with --no-crop-bg.
+    5. Fill remaining black regions by extending edge content inward (default on,
+       --no-fill to skip). Now only fills edge irregularities within the content area.
     6. Apply aspect ratio rule: show full height, center-crop width if wider
        than target ratio.
     7. Save result.
@@ -257,7 +259,8 @@ def crop_black_edge(img, threshold=BLACK_THRESHOLD):
     right = next((x for x in range(w-1, -1, -1) if not col_is_black(x)), w-1)
 
     print(f"  Black edge crop (threshold={threshold}): left={left}, top={top}, right={right}, bot={bot}")
-    return img.crop((left, top, right + 1, bot + 1))
+    box = (left, top, right + 1, bot + 1)
+    return img.crop(box), box
 
 
 def crop_black_tight(img, threshold=BLACK_THRESHOLD):
@@ -291,7 +294,8 @@ def crop_black_tight(img, threshold=BLACK_THRESHOLD):
     right = next((x for x in range(w-1, -1, -1) if col_has_content(x)), w-1)
 
     print(f"  Black tight crop (threshold={threshold}): left={left}, top={top}, right={right}, bot={bot}")
-    return img.crop((left, top, right + 1, bot + 1))
+    box = (left, top, right + 1, bot + 1)
+    return img.crop(box), box
 
 
 def apply_aspect_crop(img, target_aspect_w, target_aspect_h):
@@ -372,9 +376,44 @@ def main():
 
     # Step 1: always trim tile-grid padding (crop to actual content dimensions)
     img = img.crop((0, 0, min(full_w, img.width), min(full_h, img.height)))
+    thumb_w, thumb_h = img.size
     print(f"  Trimmed to content: {img.width}×{img.height}")
 
-    # Step 2: fill black regions (default on)
+    # Step 2: detect and crop content bounding box BEFORE fill so black is still visible
+    content_box = None  # (left, top, right_excl, bottom_excl) in thumbnail pixels
+    if not args.no_crop_bg:
+        if args.black_crop == 'edge':
+            img, content_box = crop_black_edge(img, args.black_threshold)
+            print(f"  After black edge crop: {img.width}×{img.height}")
+        elif args.black_crop == 'tight':
+            img, content_box = crop_black_tight(img, args.black_threshold)
+            print(f"  After black tight crop: {img.width}×{img.height}")
+        else:
+            content_box = detect_content_box(img, args.bg_tolerance)
+            img = img.crop(content_box)
+            print(f"  Content crop: {img.width}×{img.height}")
+
+    # Write content_bounds to JSON (scaled back to full-resolution pixel coordinates)
+    if content_box is not None and content_box != (0, 0, thumb_w, thumb_h):
+        max_zoom = levels - 1
+        scale = 2 ** (max_zoom - zoom)
+        cb = {
+            'left':   min(int(content_box[0] * scale), W),
+            'top':    min(int(content_box[1] * scale), H),
+            'right':  min(int(content_box[2] * scale), W),
+            'bottom': min(int(content_box[3] * scale), H),
+        }
+        try:
+            with open(json_path) as f:
+                raw = json.load(f)
+            raw['gigapan']['content_bounds'] = cb
+            with open(json_path, 'w') as f:
+                json.dump(raw, f, indent=2)
+            print(f"  content_bounds written: {cb}")
+        except Exception as e:
+            print(f"  WARNING: could not write content_bounds: {e}")
+
+    # Step 3: fill remaining black regions (edge irregularities within content area)
     if not args.no_fill:
         print("  Filling black regions...")
         img = fill_black_regions(
@@ -386,20 +425,6 @@ def main():
             depth_range=args.fill_depth_range,
         )
         print(f"  After fill: {img.width}×{img.height}")
-
-    # Step 3: additional crop
-    if args.no_crop_bg:
-        pass  # already trimmed in step 1
-    elif args.black_crop == 'edge':
-        img = crop_black_edge(img, args.black_threshold)
-        print(f"  After black edge crop: {img.width}×{img.height}")
-    elif args.black_crop == 'tight':
-        img = crop_black_tight(img, args.black_threshold)
-        print(f"  After black tight crop: {img.width}×{img.height}")
-    else:
-        box = detect_content_box(img, args.bg_tolerance)
-        img = img.crop(box)
-        print(f"  Content crop: {img.width}×{img.height}")
 
     # Step 4: aspect crop
     if not args.no_crop_sides:
