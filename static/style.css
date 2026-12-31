@@ -1416,3 +1416,8 @@ footer {
 .skin-explorer .tag:hover { background: #8b3a2a; color: #f5ead4; border-color: #8b3a2a; }
 .skin-explorer .tag-filter-bar { color: #8b7355; font-style: italic; }
 .skin-explorer .tag-filter-bar .tag-active { background: #8b3a2a; color: #f5ead4; border-radius: 2px; }
+
+/* About page: contact and history links stand out from body text in every skin */
+a.about-cta { text-decoration: underline; text-underline-offset: 2px; }
+.skin-retro a.about-cta, .skin-amber a.about-cta { color: var(--p-bright); }
+.skin-magazine a.about-cta { color: #d4001f; }
